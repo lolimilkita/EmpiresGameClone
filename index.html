@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#12100d" />
+    <title>Age of Kingdoms — A Real-Time Strategy Chronicle</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b1611'/%3E%3Cpath d='M12 46 9 20l14 10L32 13l9 17 14-10-3 26H12Z' fill='%23f0c75e' stroke='%238a6420' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+      <div id="vignette"></div>
+      <div id="age-flash"></div>
+      <div id="marquee" class="hidden"></div>
+
+      <!-- ======================= HUD ======================= -->
+      <div id="hud" class="hidden">
+        <header id="topbar">
+          <div class="glass brand-age">
+            <div class="age-crest" id="age-crest"><span id="age-roman">I</span></div>
+            <div class="age-text">
+              <span id="age-name">Dark Age</span>
+              <span id="age-motto">Hearth and hammer</span>
+            </div>
+          </div>
+
+          <div class="glass resources" id="resources">
+            <div class="res-item" data-res="food" data-tipkey="res-food">
+              <span class="res-ico" data-icon="food"></span>
+              <div class="res-body">
+                <span class="res-val" id="res-food">0</span>
+                <span class="res-sub" id="sub-food">—</span>
+              </div>
+            </div>
+            <div class="res-item" data-res="wood" data-tipkey="res-wood">
+              <span class="res-ico" data-icon="wood"></span>
+              <div class="res-body">
+                <span class="res-val" id="res-wood">0</span>
+                <span class="res-sub" id="sub-wood">—</span>
+              </div>
+            </div>
+            <div class="res-item" data-res="gold" data-tipkey="res-gold">
+              <span class="res-ico" data-icon="gold"></span>
+              <div class="res-body">
+                <span class="res-val" id="res-gold">0</span>
+                <span class="res-sub" id="sub-gold">—</span>
+              </div>
+            </div>
+            <div class="res-item" data-res="stone" data-tipkey="res-stone">
+              <span class="res-ico" data-icon="stone"></span>
+              <div class="res-body">
+                <span class="res-val" id="res-stone">0</span>
+                <span class="res-sub" id="sub-stone">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass top-actions">
+            <div class="pop-pill" id="pop-pill" data-tipkey="pop">
+              <span class="pop-ico" data-icon="pop"></span>
+              <span class="pop-text"><b id="pop-val">5</b><i>/</i><span id="pop-cap">10</span></span>
+            </div>
+            <button id="btn-idle" class="icon-btn idle-btn" data-tipkey="idle" aria-label="Select idle villager">
+              <span data-icon="idle"></span>
+              <span class="idle-badge" id="idle-count">0</span>
+            </button>
+            <button id="btn-age" class="age-btn" data-tipkey="age" aria-label="Advance to the next age">
+              <span class="age-btn-ico" data-icon="crown"></span>
+              <span class="age-btn-text">
+                <b id="age-btn-title">Advance Age</b>
+                <small id="age-btn-sub">—</small>
+              </span>
+              <span class="age-btn-progress" id="age-progress"><i></i></span>
+            </button>
+            <button id="btn-menu" class="icon-btn" data-tipkey="menu" data-tip-pos="bottom" aria-label="Menu">
+              <span data-icon="gear"></span>
+            </button>
+          </div>
+        </header>
+
+        <aside id="objective" class="glass">
+          <div class="obj-head">
+            <span class="obj-tag">Conquest</span>
+            <span class="obj-time" id="game-time">00:00</span>
+          </div>
+          <div class="obj-main">Raze the Crimson <b>Town Center</b></div>
+          <div class="obj-foot">
+            <span class="enemy-dot"></span>
+            <span id="enemy-age">Crimson · Dark Age</span>
+            <span class="dot-sep">•</span>
+            <span id="difficulty-label">Knight</span>
+          </div>
+        </aside>
+
+        <div id="toasts"></div>
+        <div id="banner-layer"></div>
+
+        <footer id="bottombar">
+          <section id="minimap-panel" class="panel">
+            <div class="mini-head">
+              <span>The Realm</span>
+              <span id="mini-label">Sunlit Vale</span>
+            </div>
+            <div class="mini-wrap">
+              <canvas id="minimap" width="456" height="252"></canvas>
+            </div>
+          </section>
+
+          <section id="selection-panel" class="panel">
+            <div id="selection-body"></div>
+          </section>
+
+          <section id="command-panel" class="panel">
+            <div id="cmd-grid"></div>
+          </section>
+        </footer>
+
+        <nav id="touch-bar" class="touch-bar" aria-label="Touch commands">
+          <button class="tb-btn" data-touch="army" aria-label="Select army"><span class="tb-ico" data-icon="sword"></span><b>Army</b></button>
+          <button class="tb-btn" data-touch="box" aria-label="Box select"><span class="tb-ico" data-icon="flag"></span><b>Box</b></button>
+          <button class="tb-btn" data-touch="command" aria-label="Command"><span class="tb-ico" data-icon="target"></span><b>Command</b></button>
+          <button class="tb-btn" data-touch="home" aria-label="Town Center"><span class="tb-ico" data-icon="banner"></span><b>Keep</b></button>
+          <button class="tb-btn" data-touch="idle" aria-label="Idle villager"><span class="tb-ico" data-icon="idle"></span><b>Idle</b><i class="tb-badge" id="tb-idle-count">0</i></button>
+          <button class="tb-btn tb-cancel" data-touch="cancel" aria-label="Cancel"><span class="tb-ico" data-icon="close"></span><b>Cancel</b></button>
+        </nav>
+      </div>
+
+      <!-- ======================= TOOLTIP ======================= -->
+      <div id="tooltip"></div>
+
+      <!-- ======================= START SCREEN ======================= -->
+      <div id="start-screen">
+        <div class="start-bg"></div>
+        <div class="start-shade"></div>
+        <div class="start-content">
+          <div class="start-eyebrow"><span class="rule"></span>A real-time strategy chronicle<span class="rule"></span></div>
+          <h1 class="title">
+            <span class="title-small">Age of</span>
+            <span class="title-big">Kingdoms</span>
+          </h1>
+          <p class="tagline">Raise a village. Command an army. Outshine a rival crown.</p>
+          <div class="diff-label">Choose your challenge</div>
+          <div class="difficulty-row" id="difficulty-row">
+            <button class="diff-card" data-diff="squire">
+              <div class="diff-top"><span class="diff-icon">I</span><span class="diff-name">Squire</span></div>
+              <span class="diff-sub">A gentle introduction</span>
+              <span class="diff-desc">A slower rival realm with room to learn, build and prosper.</span>
+            </button>
+            <button class="diff-card active" data-diff="knight">
+              <div class="diff-top"><span class="diff-icon">II</span><span class="diff-name">Knight</span></div>
+              <span class="diff-sub">The intended duel</span>
+              <span class="diff-desc">A balanced rival who expands, advances ages and attacks in force.</span>
+            </button>
+            <button class="diff-card" data-diff="warlord">
+              <div class="diff-top"><span class="diff-icon">III</span><span class="diff-name">Warlord</span></div>
+              <span class="diff-sub">For seasoned commanders</span>
+              <span class="diff-desc">A ruthless rival with a richer war chest, earlier raids and larger hosts.</span>
+            </button>
+          </div>
+          <div class="start-actions">
+            <button id="btn-start" class="btn-primary"><span id="btn-start-label">Begin Conquest</span><span data-icon="arrow"></span></button>
+            <button id="btn-continue" class="btn-continue hidden">
+              <span class="continue-ico" data-icon="play"></span>
+              <span class="continue-text"><b>Continue</b><small id="continue-label">Autosave</small></span>
+            </button>
+            <button id="btn-help-start" class="btn-ghost">How to Play</button>
+          </div>
+          <div class="start-controls start-controls-desktop">
+            <span><kbd>Left-click</kbd> Select</span>
+            <span><kbd>Right-click</kbd> Command</span>
+            <span><kbd>Arrows</kbd> Pan</span>
+            <span><kbd>Wheel</kbd> Zoom</span>
+            <span><kbd>H</kbd> Town Center</span>
+          </div>
+          <div class="start-controls start-controls-touch">
+            <span><b>1 finger</b> Tap to select · drag to pan</span>
+            <span><b>2 fingers</b> Pinch to zoom · pan</span>
+            <span><b>2-finger tap</b> Move · gather · attack</span>
+            <span><b>Box</b> Drag to select a group</span>
+          </div>
+        </div>
+        <div class="start-footer">
+          <span>Single-player skirmish</span><span>·</span><span>Original engine, art &amp; sound — built for smooth play</span>
+        </div>
+      </div>
+
+      <!-- ======================= HELP MODAL ======================= -->
+      <div id="help-modal" class="modal hidden">
+        <div class="modal-card help-card">
+          <button class="modal-x" data-close="help-modal" aria-label="Close"><span data-icon="close"></span></button>
+          <div class="modal-kicker">Field Manual</div>
+          <h2 class="modal-title">How to Rule</h2>
+          <div class="help-grid">
+            <div class="help-col">
+              <h3>Your First Minutes</h3>
+              <ol class="help-list">
+                <li><b>Gather.</b> Your villagers already tend berries, wood and gold. Select one, then right-click any tree, bush, gold vein or stone outcrop.</li>
+                <li><b>Build.</b> Select a villager and use the build bar (<kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>Z</kbd> <kbd>C</kbd> <kbd>G</kbd>), then left-click the ground. Hold <kbd>Shift</kbd> to place several. <b>Stone Walls</b> (<kbd>C</kbd>) are raised by holding and dragging a line; <b>Gates</b> (<kbd>G</kbd>) open only for your own troops.</li>
+                <li><b>Grow.</b> Houses raise your population cap by 5. The Town Center trains villagers. Advance ages with the crown button at the top.</li>
+                <li><b>Arm.</b> A Barracks trains Swordsmen and Spearmen. Feudal Age unlocks the Archery Range, Stable and Watch Tower; Castle Age brings Knights.</li>
+                <li><b>Conquer.</b> Destroy the Crimson Town Center. Protect your own — if it falls, the realm is lost.</li>
+              </ol>
+              <div class="help-callout touch-callout">
+                <span class="callout-ico" data-icon="target"></span>
+                <p><b>Playing on a phone?</b> Tap a villager or soldier, then <b>two-finger tap</b> the tree, enemy or ground. Use the touch bar above the command grid for <b>Army</b>, <b>Box</b>, <b>Command</b>, <b>Keep</b>, <b>Idle</b> and <b>Cancel</b>.</p>
+              </div>
+              <h3>Field Notes</h3>
+              <ul class="help-list">
+                <li>Every age makes newly trained soldiers <b>10% stronger</b> in health and attack.</li>
+                <li>Spearmen deal <b>bonus damage</b> to cavalry. Archers are fragile in melee.</li>
+                <li>Town Centers and Watch Towers shoot arrows at nearby enemies.</li>
+                <li>Right-click with a building selected to set its <b>rally point</b>. Rally a Town Center onto a berry bush or tree to put new villagers straight to work.</li>
+                <li>Select a building and click a queue portrait to cancel training and recover its cost.</li>
+                <li><b>Fortify.</b> Walls cost 3 stone per segment and build instantly; a Gate costs 10 wood and 10 stone. Walls block everyone — leave a gate in the line so your own villagers can pass. Select one of your walls or gates and press <kbd>Delete</kbd> to demolish it.</li>
+                <li><b>Save often.</b> Pause with <kbd>Esc</kbd> to save to Slot I–III or load a save. The game also autosaves every 25 seconds, and <b>Continue</b> on the title screen resumes your latest chronicle.</li>
+              </ul>
+            </div>
+            <div class="help-col">
+              <h3 class="help-touch-title">Touch Controls</h3>
+              <div class="key-table touch-only-table">
+                <div><b>Tap</b></div><span>Select a unit, building or resource</span>
+                <div><b>Drag (1 finger)</b></div><span>Pan the camera · drag a box while <b>Box</b> is armed</span>
+                <div><b>Two-finger tap</b></div><span>Command: move · gather · attack · set rally · cancel</span>
+                <div><b>Pinch / 2-finger drag</b></div><span>Zoom in and out · pan the camera</span>
+                <div><b>Army</b></div><span>Select every soldier you own and center on them</span>
+                <div><b>Box</b></div><span>Arm box-select, then drag a rectangle with one finger</span>
+                <div><b>Command</b></div><span>Arm a single command tap (great for building rally points)</span>
+                <div><b>Keep</b> / <b>Idle</b></div><span>Jump to your Town Center · cycle idle villagers</span>
+                <div><b>Double-tap</b></div><span>Select all visible units of that type</span>
+                <div><b>Cancel</b></div><span>Clear placement, attack-move or an armed mode</span>
+              </div>
+              <h3 class="desktop-only-title">Controls</h3>
+              <div class="key-table desktop-only-table">
+                <div><kbd>Left-click</kbd> / drag</div><span>Select units · drag a box for groups</span>
+                <div><kbd>Shift</kbd> + click</div><span>Add or remove from selection</span>
+                <div><kbd>Double-click</kbd></div><span>Select all visible units of that type</span>
+                <div><kbd>Right-click</kbd></div><span>Move · gather · build · attack · set rally</span>
+                <div><kbd>Arrow keys</kbd></div><span>Pan the camera</span>
+                <div><kbd>Middle-drag</kbd> / minimap</div><span>Pan the camera</span>
+                <div><kbd>Mouse wheel</kbd></div><span>Zoom in and out</span>
+                <div><kbd>H</kbd></div><span>Select and center the Town Center</span>
+                <div><kbd>.</kbd> or <kbd>`</kbd></div><span>Cycle through idle villagers</span>
+                <div><kbd>A</kbd> then click</div><span>Attack-move (soldiers only)</span>
+                <div><kbd>C</kbd> then drag</div><span>Raise a line of Stone Walls</span>
+                <div><kbd>G</kbd> then click</div><span>Place a Gate (opens for your troops)</span>
+                <div><kbd>S</kbd></div><span>Stop selected soldiers</span>
+                <div><kbd>Ctrl</kbd> + <kbd>1</kbd>–<kbd>9</kbd></div><span>Assign control group</span>
+                <div><kbd>1</kbd>–<kbd>9</kbd></div><span>Recall control group · double-tap to center</span>
+                <div><kbd>Esc</kbd></div><span>Cancel placement · clear selection · pause menu</span>
+              </div>
+              <div class="help-callout">
+                <span class="callout-ico" data-icon="shield"></span>
+                <p><b>Hold the line.</b> Waves of Crimson soldiers will march on your Town Center. Watch the minimap, keep a few soldiers near home, and use your Town Center's arrows to your advantage.</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-primary" data-close="help-modal"><span>Understood</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= PAUSE MODAL ======================= -->
+      <div id="pause-modal" class="modal hidden">
+        <div class="modal-card pause-card">
+          <div class="modal-kicker">Chronicle Paused</div>
+          <h2 class="modal-title">Take a Breath</h2>
+          <p class="modal-sub">Your realm waits. Adjust the experience or return to the fray.</p>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn-primary"><span>Resume</span><span data-icon="play"></span></button>
+            <button id="btn-restart" class="btn-ghost"><span data-icon="retry"></span> Restart Skirmish</button>
+            <button id="btn-mainmenu" class="btn-ghost">Main Menu</button>
+          </div>
+          <div class="save-panel">
+            <div class="save-head">
+              <span class="save-title">Chronicle Saves</span>
+              <span class="save-note">3 slots · stored locally in this browser · autosaves while you play</span>
+            </div>
+            <div id="save-slots" class="save-slots"></div>
+          </div>
+          <div class="settings-grid">
+            <div class="setting-row">
+              <div class="setting-label"><span data-icon="speed"></span><div><b>Graphics Quality</b><small>Render resolution and effects</small></div></div>
+              <div class="segmented" id="quality-seg">
+                <button data-quality="balanced" class="active">Balanced</button>
+                <button data-quality="high">High</button>
+                <button data-quality="performance">Performance</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><span data-icon="clock"></span><div><b>Game Speed</b><small>For a brisker economy or battle</small></div></div>
+              <div class="segmented" id="speed-seg">
+                <button data-speed="1" class="active">1×</button>
+                <button data-speed="1.5">1.5×</button>
+                <button data-speed="2">2×</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><span data-icon="volume"></span><div><b>Sound</b><small>Battle cries, horns and hammers</small></div></div>
+              <div class="segmented" id="sfx-seg">
+                <button data-on="1" class="active">On</button>
+                <button data-on="0">Off</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><span data-icon="music"></span><div><b>Music</b><small>Gentle medieval ambience</small></div></div>
+              <div class="segmented" id="music-seg">
+                <button data-on="1" class="active">On</button>
+                <button data-on="0">Off</button>
+              </div>
+            </div>
+          </div>
+          <div class="pause-foot">
+            <span><kbd>Esc</kbd> Resume</span>
+            <span><kbd>H</kbd> Town Center</span>
+            <span><kbd>.</kbd> Idle villager</span>
+            <span><kbd>Ctrl+1–9</kbd> Groups</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= END MODAL ======================= -->
+      <div id="end-modal" class="modal hidden">
+        <div class="modal-card end-card" id="end-card">
+          <div id="end-content"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

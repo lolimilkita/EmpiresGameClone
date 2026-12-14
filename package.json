@@ -1,0 +1,26 @@
+{
+  "name": "age-of-kingdoms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Age of Kingdoms — a single-player isometric real-time strategy game that runs entirely in the browser.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lolimilkita/EmpiresGameClone.git"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "start": "vite --host 0.0.0.0 --port 5173"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  }
+}

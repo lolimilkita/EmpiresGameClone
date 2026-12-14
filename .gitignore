@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# Local environment and caches
+.env
+.env.*
+!.env.example
+.vite/
+.cache/
+*.local
+
+# Test and browser artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# Local agent/workspace state
+.qoder/
+
+# Raw concept art and generation scratch (runtime uses public/assets/title-bg.jpg)
+vibe_images/
